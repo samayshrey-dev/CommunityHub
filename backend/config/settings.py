@@ -23,6 +23,8 @@ if _railway_domain and _railway_domain not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(_railway_domain)
 if '.railway.internal' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('.railway.internal')
+if 'healthcheck.railway.app' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('healthcheck.railway.app')
 if '.up.railway.app' not in ALLOWED_HOSTS and not DEBUG:
     ALLOWED_HOSTS.append('.up.railway.app')
 
