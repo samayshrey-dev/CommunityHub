@@ -138,6 +138,9 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+SPA_DIST_DIR = Path(os.getenv('SPA_DIST_DIR', str(BASE_DIR / 'spa_dist')))
+if SPA_DIST_DIR.exists():
+    WHITENOISE_ROOT = SPA_DIST_DIR
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -149,6 +152,10 @@ CORS_ALLOWED_ORIGINS = [
     for o in os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',')
     if o.strip()
 ]
+if _railway_domain:
+    _railway_origin = f'https://{_railway_domain}'
+    if _railway_origin not in CORS_ALLOWED_ORIGINS:
+        CORS_ALLOWED_ORIGINS.append(_railway_origin)
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = [
@@ -156,8 +163,12 @@ CSRF_TRUSTED_ORIGINS = [
     for o in os.getenv('CSRF_TRUSTED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',')
     if o.strip()
 ]
+if _railway_domain:
+    _railway_origin = f'https://{_railway_domain}'
+    if _railway_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_railway_origin)
 
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+FRONTEND_URL = os.getenv('FRONTEND_URL', f'https://{_railway_domain}' if _railway_domain else 'http://localhost:5173')
 
 # DRF & OpenAPI
 REST_FRAMEWORK = {

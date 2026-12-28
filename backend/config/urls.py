@@ -2,8 +2,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.db import connections
-from django.http import JsonResponse
-from django.urls import include, path
+from django.http import HttpResponse, JsonResponse
+from django.urls import include, path, re_path
+from django.views.static import serve
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -32,6 +33,11 @@ def health_check(request):
     )
 
 
+def spa_index_view(request):
+    index_path = settings.SPA_DIST_DIR / 'index.html'
+    return HttpResponse(index_path.read_text(encoding='utf-8'), content_type='text/html')
+
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/health/', health_check, name='api-health'),
@@ -53,3 +59,12 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    urlpatterns += [
+        re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    ]
+
+if settings.SPA_DIST_DIR.joinpath('index.html').exists():
+    urlpatterns += [
+        re_path(r'^(?!api/|admin/|media/|static/|assets/|images/).*$', spa_index_view, name='spa-fallback'),
+    ]
